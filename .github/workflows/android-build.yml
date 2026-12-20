@@ -4,16 +4,15 @@ name: Renaissance Android APK Builder
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "*.zip"
-      - ".github/workflows/android-build.yml"
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout project
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -27,47 +26,17 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Extract game ZIP
-        run: |
-          ZIP_FILE=$(find . -maxdepth 1 -iname "*.zip" -print -quit)
-          if [ -z "$ZIP_FILE" ]; then
-            echo "Game ZIP not found"
-            exit 1
-          fi
-
-          mkdir extracted
-          unzip -q "$ZIP_FILE" -d extracted
-
-          PACKAGE_JSON=$(find extracted -name package.json \
-            -not -path '*/node_modules/*' -print -quit)
-
-          if [ -z "$PACKAGE_JSON" ]; then
-            echo "package.json not found"
-            exit 1
-          fi
-
-          PROJECT_DIR=$(dirname "$PACKAGE_JSON")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-
       - name: Install dependencies
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
+        run: npm ci
 
-      - name: Build game
-        working-directory: ${{ env.PROJECT_DIR }}
+      - name: Build web game
         run: npm run build
 
-      - name: Sync Android project
-        working-directory: ${{ env.PROJECT_DIR }}
+      - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build Android APK
-        working-directory: ${{ env.PROJECT_DIR }}/android
+      - name: Build APK
+        working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -76,6 +45,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Renaissance-Black-Veil-APK
-          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 14
