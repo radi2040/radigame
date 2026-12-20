@@ -1369,18 +1369,28 @@ export class NoirEngine {
     this.playerVelXZ.x = THREE.MathUtils.lerp(this.playerVelXZ.x, wishX, Math.min(1, dt * accel));
     this.playerVelXZ.y = THREE.MathUtils.lerp(this.playerVelXZ.y, wishZ, Math.min(1, dt * accel));
 
-    // Sliding AABB collision resolution
-    const nextX = this.playerPos.x + this.playerVelXZ.x * dt;
-    if (!this.collidesAt(this.currentLocation, nextX, this.playerPos.z)) {
-      this.playerPos.x = nextX;
-    } else {
-      this.playerVelXZ.x = 0;
-    }
-    const nextZ = this.playerPos.z + this.playerVelXZ.y * dt;
-    if (!this.collidesAt(this.currentLocation, this.playerPos.x, nextZ)) {
-      this.playerPos.z = nextZ;
-    } else {
-      this.playerVelXZ.y = 0;
+    // Sub-stepped sliding AABB collision resolution. Thin walls and low-frame-rate Android
+    // devices must not let a fast player tunnel through a collider between two samples.
+    const motionLength = Math.hypot(this.playerVelXZ.x * dt, this.playerVelXZ.y * dt);
+    const substeps = Math.max(1, Math.ceil(motionLength / 0.12));
+    let stepX = this.playerVelXZ.x * dt / substeps;
+    let stepZ = this.playerVelXZ.y * dt / substeps;
+    for (let i = 0; i < substeps; i++) {
+      const nextX = this.playerPos.x + stepX;
+      if (!this.collidesAt(this.currentLocation, nextX, this.playerPos.z)) {
+        this.playerPos.x = nextX;
+      } else {
+        this.playerVelXZ.x = 0;
+        stepX = 0;
+      }
+      const nextZ = this.playerPos.z + stepZ;
+      if (!this.collidesAt(this.currentLocation, this.playerPos.x, nextZ)) {
+        this.playerPos.z = nextZ;
+      } else {
+        this.playerVelXZ.y = 0;
+        stepZ = 0;
+      }
+      if (this.playerVelXZ.x === 0 && this.playerVelXZ.y === 0) break;
     }
 
     // 3. Vertical physics (ground stepping + jump + gravity)

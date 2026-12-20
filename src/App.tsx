@@ -607,6 +607,29 @@ export default function App() {
     };
   }, []);
 
+  // Persist the latest in-memory state on browser page hide and before a tab/window unload.
+  // This complements native appStateChange persistence and prevents progress loss on mobile
+  // browser eviction or a WebView process being terminated shortly after an action.
+  useEffect(() => {
+    const persistOnExit = () => {
+      try {
+        localStorage.setItem(
+          STORAGE_SAVE_KEY,
+          JSON.stringify({ ...saveRef.current, version: SAVE_VERSION, savedAt: formatClock() })
+        );
+      } catch {
+        // Storage can be unavailable during shutdown; the in-memory state cannot be recovered
+        // from a process that is terminated, so this is deliberately a best-effort save.
+      }
+    };
+    window.addEventListener('pagehide', persistOnExit);
+    window.addEventListener('beforeunload', persistOnExit);
+    return () => {
+      window.removeEventListener('pagehide', persistOnExit);
+      window.removeEventListener('beforeunload', persistOnExit);
+    };
+  }, []);
+
   // Native Android Capacitor lifecycle (status bar, splash, back button, background pause/audio)
   useEffect(() => {
     let cleanup = () => {};
