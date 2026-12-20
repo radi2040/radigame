@@ -99,6 +99,47 @@
   }
 }
 
+/* Keep the title actions fully visible on short landscape Android screens. */
+@media (orientation: landscape) and (max-height: 780px) {
+  .title-screen {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .title-screen > div:nth-of-type(2) {
+    margin-top: 0.35rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .title-screen h1 {
+    font-size: clamp(2.25rem, 7vh, 3.25rem);
+    line-height: 0.96;
+  }
+
+  .title-screen h1 > span {
+    font-size: 0.58em;
+  }
+
+  .title-screen h1 + p {
+    margin-top: 0.5rem;
+    max-width: 31rem;
+    font-size: 0.75rem;
+    line-height: 1.32;
+  }
+
+  .title-screen h1 + p + div {
+    margin-top: 0.75rem;
+  }
+
+  .title-screen h1 + p + div + div {
+    margin-top: 0.65rem;
+  }
+
+  .title-screen > div:last-child {
+    display: none;
+  }
+}
+
 /* Safe area padding helpers for notched mobile devices / APKs */
 .pb-safe {
   padding-bottom: max(12px, env(safe-area-inset-bottom));

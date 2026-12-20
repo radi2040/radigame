@@ -1027,7 +1027,7 @@ export default function App() {
 
       {/* TITLE SCREEN (responsive in both portrait & landscape!) */}
       {mode === 'title' && (
-        <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between overflow-y-auto noir-scrollbar bg-gradient-to-r from-[#060608]/90 via-[#060608]/40 to-transparent p-6 pt-safe pb-safe pl-safe pr-safe sm:p-12">
+        <div className="title-screen pointer-events-none fixed inset-0 z-20 flex flex-col justify-between overflow-y-auto noir-scrollbar bg-gradient-to-r from-[#060608]/90 via-[#060608]/40 to-transparent p-5 pt-safe pb-safe pl-safe pr-safe sm:p-10">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/60">
               Paris · 2054 · Case 54-1109
