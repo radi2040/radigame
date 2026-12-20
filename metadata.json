@@ -1,0 +1,6 @@
+{
+  "name": "Renaissance: Black Veil",
+  "description": "A neo-noir 3D detective thriller set in Paris, 2054. Chapter One: The Quiet Departure — playable on desktop and mobile with offline PWA support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

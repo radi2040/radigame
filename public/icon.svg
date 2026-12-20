@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#08080a"/>
+  <rect x="44" y="44" width="424" height="424" fill="none" stroke="#f2f2f0" stroke-width="6" stroke-opacity="0.22"/>
+  <circle cx="256" cy="256" r="142" fill="#f2f2f0" fill-opacity="0.06"/>
+  <path d="M256 96a160 160 0 0 1 0 320a116 116 0 0 0 0-320Z" fill="#f2f2f0"/>
+  <g stroke="#f2f2f0" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round">
+    <line x1="128" y1="88" x2="108" y2="152"/>
+    <line x1="186" y1="70" x2="170" y2="122"/>
+    <line x1="364" y1="112" x2="342" y2="180"/>
+    <line x1="404" y1="220" x2="378" y2="298"/>
+    <line x1="142" y1="308" x2="116" y2="388"/>
+  </g>
+  <text x="256" y="450" text-anchor="middle" fill="#f2f2f0" font-family="Georgia, serif" font-size="34" letter-spacing="12">BV</text>
+</svg>
