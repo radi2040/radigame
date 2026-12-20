@@ -1,20 +1,29 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Renaissance: Black Veil
 
-# Run and deploy your AI Studio app
+## Run locally
 
-This contains everything you need to run your app locally.
+Requires Node.js 22 or newer.
 
-View your app in AI Studio: https://ai.studio/apps/63dccb9d-4860-4e49-a833-3fe2132cefa2
+```bash
+npm ci
+npm run dev
+```
 
-## Run Locally
+## Build an Android APK
 
-**Prerequisites:**  Node.js
+Requires Node.js 22 or newer, Java 17 or 21, and Android SDK Platform 36.
 
+```bash
+npm ci
+npm run lint
+npm run test:game
+npm run android:apk
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
+The release AAB is written to `android/app/build/outputs/bundle/release/app-release.aab`.
+For detailed release-signing and Android setup instructions, see
+[ANDROID_BUILD.md](ANDROID_BUILD.md).
+
+Alternatively, run the **Renaissance Android APK Builder** workflow from the
+GitHub Actions tab and download the `Renaissance-Black-Veil-APK` artifact.

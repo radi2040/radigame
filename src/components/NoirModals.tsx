@@ -150,6 +150,7 @@ export function SettingsModal({
         <div className="space-y-4">
           {[
             { key: 'masterVolume' as const, label: 'Master Volume' },
+            { key: 'musicVolume' as const, label: 'Dark Renaissance Music' },
             { key: 'ambienceVolume' as const, label: 'Storm & City Ambience' },
             { key: 'sfxVolume' as const, label: 'Foley & SFX' },
             { key: 'mouseSensitivity' as const, label: 'Look Sensitivity', min: 0.4, max: 2.0 },

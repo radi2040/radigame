@@ -24,6 +24,7 @@ export const RELAY_SOLUTION = [true, false, true, true] as const; // BUS-A ON, A
 
 export const DEFAULT_SETTINGS: GameSettings = {
   masterVolume: 0.78,
+  musicVolume: 0.58,
   ambienceVolume: 0.65,
   sfxVolume: 0.85,
   muted: false,

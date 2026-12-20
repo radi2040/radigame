@@ -1,7 +1,8 @@
 # Android Build Guide — Renaissance: Black Veil
 
-This project is pre-configured with **Capacitor 8** (`com.blackveil.noir`).  
-No pre-built APK/AAB is included because the build environment does not have Java JDK, Gradle, or the Android SDK installed.
+This project is pre-configured with **Capacitor 8** (`com.blackveil.noir`) and
+includes ARM64, branded launcher assets, safe-area support, and optional
+environment-variable-based release signing.
 
 ## Prerequisites
 

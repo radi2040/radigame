@@ -173,12 +173,27 @@ function loadSettings(): GameSettings {
     const raw = localStorage.getItem(STORAGE_SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS, quality: defaultPreset };
     const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const volume = (key: string, fallback: number) => {
+      const value = parsed[key];
+      return typeof value === 'number' && Number.isFinite(value)
+        ? Math.max(0, Math.min(1, value))
+        : fallback;
+    };
     return {
       ...DEFAULT_SETTINGS,
-      ...parsed,
+      masterVolume: volume('masterVolume', DEFAULT_SETTINGS.masterVolume),
+      musicVolume: volume('musicVolume', DEFAULT_SETTINGS.musicVolume),
+      ambienceVolume: volume('ambienceVolume', DEFAULT_SETTINGS.ambienceVolume),
+      sfxVolume: volume('sfxVolume', DEFAULT_SETTINGS.sfxVolume),
+      mouseSensitivity: typeof parsed.mouseSensitivity === 'number' && Number.isFinite(parsed.mouseSensitivity)
+        ? Math.max(0.4, Math.min(2, parsed.mouseSensitivity))
+        : DEFAULT_SETTINGS.mouseSensitivity,
       quality: normalizeQuality(parsed.quality),
       adaptiveQuality: typeof parsed.adaptiveQuality === 'boolean' ? parsed.adaptiveQuality : true,
       cameraMode: parsed.cameraMode === 'first' ? 'first' : 'third',
+      filmGrain: typeof parsed.filmGrain === 'boolean' ? parsed.filmGrain : true,
+      invertY: typeof parsed.invertY === 'boolean' ? parsed.invertY : false,
+      muted: typeof parsed.muted === 'boolean' ? parsed.muted : false,
     };
   } catch {
     return { ...DEFAULT_SETTINGS, quality: defaultPreset };
@@ -189,20 +204,29 @@ function loadAutosave(): { save: SaveState | null; migratedFrom?: string } {
   try {
     const primary = localStorage.getItem(STORAGE_SAVE_KEY);
     if (primary) {
-      return { save: sanitizeSave(JSON.parse(primary)) };
+      try {
+        const save = sanitizeSave(JSON.parse(primary));
+        if (save) return { save };
+      } catch {
+        // Corrupt primary save: try legacy saves, never let one bad key block recovery.
+      }
     }
     // Non-destructive migration from any earlier key (leaves original key untouched)
     for (const legacyKey of LEGACY_SAVE_KEYS) {
-      const raw = localStorage.getItem(legacyKey);
-      if (!raw) continue;
-      const migrated = sanitizeSave(JSON.parse(raw));
-      if (migrated) {
-        try {
-          localStorage.setItem(STORAGE_SAVE_KEY, JSON.stringify(migrated));
-        } catch {
-          // ignore quota
+      try {
+        const raw = localStorage.getItem(legacyKey);
+        if (!raw) continue;
+        const migrated = sanitizeSave(JSON.parse(raw));
+        if (migrated) {
+          try {
+            localStorage.setItem(STORAGE_SAVE_KEY, JSON.stringify(migrated));
+          } catch {
+            // ignore quota
+          }
+          return { save: migrated, migratedFrom: legacyKey };
         }
-        return { save: migrated, migratedFrom: legacyKey };
+      } catch {
+        // Ignore only this malformed legacy key and continue.
       }
     }
     return { save: null };
@@ -214,23 +238,27 @@ function loadAutosave(): { save: SaveState | null; migratedFrom?: string } {
 function loadSaveSlots(): SaveSlotSummary[] {
   try {
     const readSlots = (key: string): SaveSlotSummary[] => {
-      const raw = localStorage.getItem(key);
-      if (!raw) return [];
-      const arr = JSON.parse(raw);
-      if (!Array.isArray(arr)) return [];
-      const out: SaveSlotSummary[] = [];
-      for (const item of arr) {
-        if (!item || typeof item.slotId !== 'string') continue;
-        const st = sanitizeSave(item.state);
-        if (st) {
-          out.push({
-            slotId: item.slotId,
-            label: typeof item.label === 'string' ? item.label : item.slotId,
-            state: st,
-          });
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return [];
+        const out: SaveSlotSummary[] = [];
+        for (const item of arr) {
+          if (!item || typeof item.slotId !== 'string') continue;
+          const st = sanitizeSave(item.state);
+          if (st) {
+            out.push({
+              slotId: item.slotId,
+              label: typeof item.label === 'string' ? item.label : item.slotId,
+              state: st,
+            });
+          }
         }
+        return out;
+      } catch {
+        return [];
       }
-      return out;
     };
 
     const primary = readSlots(STORAGE_SLOTS_KEY);

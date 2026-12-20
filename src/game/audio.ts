@@ -5,6 +5,7 @@ export type SoundSurface = 'wet' | 'wood' | 'concrete' | 'tile' | 'marble' | 'st
 class NoirAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private musicGain: GainNode | null = null;
   private ambienceGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private rainFilter: BiquadFilterNode | null = null;
@@ -18,6 +19,7 @@ class NoirAudioEngine {
   private initialized = false;
   private settings: GameSettings = {
     masterVolume: 0.78,
+    musicVolume: 0.58,
     ambienceVolume: 0.65,
     sfxVolume: 0.85,
     muted: false,
@@ -32,6 +34,8 @@ class NoirAudioEngine {
   private noiseBuffer: AudioBuffer | null = null;
   private thunderTimer = 0;
   private suspendedByApp = false;
+  private musicOscillators: OscillatorNode[] = [];
+  private musicInterval = 0;
 
   public unlock() {
     this.suspendedByApp = false;
@@ -50,10 +54,12 @@ class NoirAudioEngine {
 
     this.ctx = new AudioCtx();
     this.masterGain = this.ctx.createGain();
+    this.musicGain = this.ctx.createGain();
     this.ambienceGain = this.ctx.createGain();
     this.sfxGain = this.ctx.createGain();
 
     this.masterGain.connect(this.ctx.destination);
+    this.musicGain.connect(this.masterGain);
     this.ambienceGain.connect(this.masterGain);
     this.sfxGain.connect(this.masterGain);
 
@@ -131,7 +137,7 @@ class NoirAudioEngine {
 
     // Brooding monochrome synth bed (C2 + G2 + Eb3)
     this.droneGain = this.ctx.createGain();
-    this.droneGain.gain.value = 0.064;
+    this.droneGain.gain.value = 0.045;
     const droneFilter = this.ctx.createBiquadFilter();
     droneFilter.type = 'lowpass';
     droneFilter.frequency.value = 230;
@@ -151,10 +157,47 @@ class NoirAudioEngine {
     osc3.connect(osc3Gain);
     osc3Gain.connect(droneFilter);
     droneFilter.connect(this.droneGain);
-    this.droneGain.connect(this.ambienceGain);
+    this.droneGain.connect(this.musicGain);
     osc1.start();
     osc2.start();
     osc3.start();
+
+    // Original, generated Renaissance-inspired drone bed. It uses restrained harmonic
+    // movement rather than downloaded or copyrighted game music.
+    const musicFilter = this.ctx.createBiquadFilter();
+    musicFilter.type = 'lowpass';
+    musicFilter.frequency.value = 520;
+    musicFilter.Q.value = 1.2;
+    musicFilter.connect(this.musicGain);
+    const chords = [
+      [65.41, 98.0, 155.56, 196.0],
+      [58.27, 87.31, 146.83, 174.61],
+      [69.30, 103.83, 155.56, 207.65],
+      [61.74, 92.50, 138.59, 184.99],
+    ];
+    let chordIndex = 0;
+    const startChord = () => {
+      if (!this.ctx || this.suspendedByApp) return;
+      const now = this.ctx.currentTime;
+      chords[chordIndex % chords.length].forEach((frequency, i) => {
+        let oscillator = this.musicOscillators[i];
+        if (!oscillator) {
+          oscillator = this.ctx!.createOscillator();
+          oscillator.type = i === 0 ? 'sine' : i === 1 ? 'triangle' : 'sine';
+          oscillator.start();
+          this.musicOscillators[i] = oscillator;
+          const voiceGain = this.ctx!.createGain();
+          voiceGain.gain.value = i === 0 ? 0.055 : i === 1 ? 0.035 : 0.018;
+          oscillator.connect(voiceGain);
+          voiceGain.connect(musicFilter);
+        }
+        oscillator.frequency.cancelScheduledValues(now);
+        oscillator.frequency.setTargetAtTime(frequency, now, 2.8);
+      });
+      chordIndex += 1;
+    };
+    startChord();
+    this.musicInterval = window.setInterval(startChord, 22000);
 
     // Forensic Focus hum
     this.focusOsc = this.ctx.createOscillator();
@@ -214,6 +257,18 @@ class NoirAudioEngine {
 
   public dispose() {
     this.suspendedByApp = true;
+    if (this.musicInterval) {
+      window.clearInterval(this.musicInterval);
+      this.musicInterval = 0;
+    }
+    this.musicOscillators.forEach((oscillator) => {
+      try {
+        oscillator.stop();
+      } catch {
+        // already stopped
+      }
+    });
+    this.musicOscillators = [];
     if (this.thunderTimer) {
       window.clearTimeout(this.thunderTimer);
       this.thunderTimer = 0;
@@ -223,6 +278,7 @@ class NoirAudioEngine {
       this.ctx = null;
     }
     this.masterGain = null;
+    this.musicGain = null;
     this.ambienceGain = null;
     this.sfxGain = null;
     this.rainFilter = null;
@@ -300,10 +356,11 @@ class NoirAudioEngine {
 
   public applySettings(settings: GameSettings) {
     this.settings = settings;
-    if (!this.ctx || !this.masterGain || !this.ambienceGain || !this.sfxGain) return;
+    if (!this.ctx || !this.masterGain || !this.musicGain || !this.ambienceGain || !this.sfxGain) return;
     const now = this.ctx.currentTime;
     const master = settings.muted ? 0 : settings.masterVolume;
     this.masterGain.gain.setTargetAtTime(master, now, 0.05);
+    this.musicGain.gain.setTargetAtTime(settings.musicVolume, now, 0.08);
     this.ambienceGain.gain.setTargetAtTime(settings.ambienceVolume, now, 0.08);
     this.sfxGain.gain.setTargetAtTime(settings.sfxVolume, now, 0.05);
   }

@@ -341,6 +341,7 @@ export type QualityPreset = 'low' | 'medium' | 'high';
 
 export interface GameSettings {
   masterVolume: number;
+  musicVolume: number;
   ambienceVolume: number;
   sfxVolume: number;
   muted?: boolean;

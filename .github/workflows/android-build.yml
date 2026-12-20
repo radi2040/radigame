@@ -41,9 +41,20 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Build Android App Bundle
+        working-directory: android
+        run: ./gradlew bundleRelease
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Renaissance-Black-Veil-APK
           path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload Android App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Renaissance-Black-Veil-AAB
+          path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
